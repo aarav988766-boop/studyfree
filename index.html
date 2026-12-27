@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackStudy — Stress Free Study</title>
+  <!-- Tailwind CSS CDN for rapid responsive layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp modern ed-tech typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #050a14;
+      --card-glass: rgba(15, 23, 42, 0.72);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.12), transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+      background-attachment: fixed;
+    }
+
+    /* Smooth view transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Glassmorphism panel */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(17, 25, 44, 0.82), rgba(9, 14, 26, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Hide scrollbars cleanly for mobile horizontal icon strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Vibrant curved dashboard cards */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.65rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      cursor: pointer;
+    }
+    @media (min-width: 768px) {
+      .hero-card { border-radius: 1.75rem; }
+    }
+    .hero-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.14), transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Card theme gradients */
+    .card-backlog {
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.88) 0%, rgba(6, 38, 36, 0.94) 100%);
+      box-shadow: 0 18px 40px -18px rgba(16, 185, 129, 0.45);
+    }
+    .card-planner {
+      background: linear-gradient(145deg, rgba(12, 74, 110, 0.88) 0%, rgba(7, 30, 56, 0.94) 100%);
+      box-shadow: 0 18px 40px -18px rgba(56, 189, 248, 0.45);
+    }
+    .card-test {
+      background: linear-gradient(145deg, rgba(76, 29, 149, 0.88) 0%, rgba(30, 18, 66, 0.94) 100%);
+      box-shadow: 0 18px 40px -18px rgba(167, 139, 250, 0.45);
+    }
+
+    /* Dynamic DPP card states */
+    .dpp-green {
+      background: linear-gradient(145deg, rgba(6, 95, 70, 0.9) 0%, rgba(4, 38, 32, 0.95) 100%);
+      box-shadow: 0 18px 40px -18px rgba(52, 211, 153, 0.55);
+      border-color: rgba(52, 211, 153, 0.35) !important;
+    }
+    .dpp-yellow {
+      background: linear-gradient(145deg, rgba(133, 77, 14, 0.9) 0%, rgba(56, 32, 8, 0.95) 100%);
+      box-shadow: 0 18px 40px -18px rgba(250, 204, 21, 0.5);
+      border-color: rgba(250, 204, 21, 0.38) !important;
+    }
+    .dpp-red {
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.92) 0%, rgba(56, 12, 18, 0.96) 100%);
+      box-shadow: 0 18px 40px -16px rgba(248, 113, 113, 0.65);
+      border-color: rgba(248, 113, 113, 0.5) !important;
+      animation: urgentPulse 2.1s infinite ease-in-out;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { box-shadow: 0 18px 40px -16px rgba(248, 113, 113, 0.55); }
+      50% { box-shadow: 0 18px 50px -10px rgba(239, 68, 68, 0.9); }
+    }
+
+    /* Glossy top mini-icon tiles */
+    .gloss-tile {
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 8px 20px -6px rgba(0,0,0,0.6);
+    }
+
+    /* Study Animation Keyframes */
+    .study-calm .book-page {
+      animation: flipCalm 4.2s infinite ease-in-out;
+      transform-origin: center left;
+    }
+    .study-calm .head-bob {
+      animation: bobCalm 3.5s infinite ease-in-out;
+    }
+    .study-calm .steam-line {
+      animation: steamRise 3.2s infinite ease-out;
+    }
+    .study-calm .star-twinkle {
+      animation: twinkle 2.8s infinite ease-in-out;
+    }
+    .study-calm .speed-lines {
+      opacity: 0;
+    }
+
+    .study-turbo .book-page {
+      animation: flipTurbo 0.35s infinite linear;
+      transform-origin: center left;
+    }
+    .study-turbo .head-bob {
+      animation: bobTurbo 0.28s infinite ease-in-out;
+    }
+    .study-turbo .steam-line {
+      animation: steamFast 0.65s infinite ease-out;
+    }
+    .study-turbo .speed-lines {
+      opacity: 1;
+      animation: dashFlash 0.35s infinite linear;
+    }
+    .study-turbo .desk-glow {
+      animation: redGlowPulse 0.9s infinite alternate;
+    }
+
+    @keyframes flipCalm {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.2); }
+    }
+    @keyframes flipTurbo {
+      0% { transform: scaleX(1); }
+      50% { transform: scaleX(-0.9); }
+      100% { transform: scaleX(1); }
+    }
+    @keyframes bobCalm {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    @keyframes bobTurbo {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(4px) rotate(1.5deg); }
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(0); opacity: 0.7; }
+      100% { transform: translateY(-14px); opacity: 0; }
+    }
+    @keyframes steamFast {
+      0% { transform: translateY(0) scale(1); opacity: 0.9; }
+      100% { transform: translateY(-24px) scale(1.3); opacity: 0; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes dashFlash {
+      0% { opacity: 0.3; transform: translateX(0); }
+      100% { opacity: 1; transform: translateX(-8px); }
+    }
+    @keyframes redGlowPulse {
+      from { fill: rgba(244, 63, 94, 0.16); }
+      to { fill: rgba(251, 146, 60, 0.34); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 99px;
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -6px rgba(14, 165, 233, 0.7);
+    }
+
+    /* Laptop Phone-Frame Preview Mode */
+    body.phone-preview-mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 12px 36px;
+    }
+    body.phone-preview-mode .app-shell {
+      width: 100%;
+      max-width: 430px;
+      border-radius: 2.5rem;
+      border: 8px solid #1e293b;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      background-color: #050a14;
+    }
+    body.phone-preview-mode .phone-notch {
+      display: flex;
+    }
+    .phone-notch {
+      display: none;
+      justify-content: center;
+      padding: 10px 0 6px;
+      background: #050a14;
+    }
+    .phone-notch span {
+      width: 110px;
+      height: 20px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Mobile touch-friendly spacing & overflow safeguards */
+    @media (max-width: 639px) {
+      .glass-panel {
+        border-radius: 1.5rem;
+      }
+      .nav-pill {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast Notification Container (No alerts!) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <div class="app-shell w-full">
+    <!-- Optional Phone Notch (visible only in Laptop Phone Preview Mode) -->
+    <div class="phone-notch" aria-hidden="true"><span></span></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#050a14]/80 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <button onclick="switchView('home')" class="flex items-center gap-3 text-left group shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-500 to-indigo-600 p-[2px] shadow-lg shadow-sky-500/25">
+            <div class="w-full h-full bg-[#071020] rounded-[10px] flex items-center justify-center">
+              <svg class="w-5 h-5 text-sky-300 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold tracking-tight leading-none text-white">
+              Track<span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-sky-400">Study</span>
+            </div>
+            <div class="text-[11px] font-medium text-slate-400 tracking-wide mt-0.5">Stress Free Study</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav Pills -->
+        <nav class="hidden lg:flex items-center gap-1.5 bg-slate-900/70 p-1.5 rounded-2xl border border-white/10">
+          <button data-nav="home" onclick="switchView('home')" class="nav-pill active px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">Home</button>
+          <button data-nav="backlog" onclick="switchView('backlog')" class="nav-pill px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">Backlog</button>
+          <button data-nav="planner" onclick="switchView('planner')" class="nav-pill px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">Planner</button>
+          <button data-nav="dpp" onclick="switchView('dpp')" class="nav-pill px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <span>DPP Remainder</span>
+            <span id="nav-dpp-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          </button>
+          <button data-nav="test" onclick="switchView('test')" class="nav-pill px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">Test Tracker</button>
+          <button data-nav="scores" onclick="switchView('scores')" class="nav-pill px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white transition">Test Score</button>
+        </nav>
+
+        <!-- Right Status Actions -->
+        <div class="flex items-center gap-2.5">
+          <button id="phone-preview-toggle" onclick="togglePhonePreviewMode()" title="Preview Phone Frame on Laptop" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-sky-300 bg-sky-500/15 border border-sky-400/35 hover:bg-sky-500/25 transition">
+            📱 Phone View
+          </button>
+          <button onclick="switchView('dpp')" title="DPP Remainder Status" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10 hover:border-white/25 transition">
+            <span id="header-dpp-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="header-dpp-text" class="text-xs font-bold text-slate-200 hidden sm:inline">0 DPP Left</span>
+          </button>
+          <button onclick="resetAllData()" title="Reset Sample Data" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-300 bg-slate-900/70 border border-white/10 hover:border-rose-500/30 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal Scroll Nav -->
+      <div class="lg:hidden overflow-x-auto border-t border-white/5 px-4 py-2.5 flex items-center gap-2 no-scrollbar">
+        <button data-nav="home" onclick="switchView('home')" class="nav-pill active shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">Home</button>
+        <button data-nav="backlog" onclick="switchView('backlog')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">Backlog</button>
+        <button data-nav="planner" onclick="switchView('planner')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">Planner</button>
+        <button data-nav="dpp" onclick="switchView('dpp')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">DPP</button>
+        <button data-nav="test" onclick="switchView('test')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">Test</button>
+        <button data-nav="scores" onclick="switchView('scores')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300">Scores</button>
+      </div>
+    </header>
+
+    <!-- Main Content Shell -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+
+      <!-- Test Day Reminder Banner (Red alert on test day) -->
+      <div id="test-day-banner" class="hidden mb-6 rounded-2xl p-4 sm:p-5 bg-rose-500/20 border border-rose-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping shrink-0"></span>
+          <p class="text-sm font-extrabold text-rose-200">
+            Today is your test. Go and give your test.
+          </p>
+        </div>
+        <button onclick="completeTestFromBanner()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold transition shrink-0">
+          Complete Test →
+        </button>
+      </div>
+
+      <!-- ==================== VIEW 1: HOME DASHBOARD ==================== -->
+      <section id="view-home" class="view-section active space-y-7 sm:space-y-8">
+        <!-- Quick Start Glossy Mini-Icons Row -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 mb-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-1">Start Here</p>
+              <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">What do you want to do?</h1>
+            </div>
+            <div id="home-planner-ready-pill" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold w-fit">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Your planner is ready at Home page!
+            </div>
+          </div>
+
+          <!-- Mini Quick-Jump Strip (Comfortable touch tiles on mobile, 4-col grid on desktop) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 sm:mb-6">
+            <button onclick="switchView('backlog')" class="glass-panel rounded-2xl p-3.5 flex items-center gap-3 hover:border-emerald-400/40 transition group text-left">
+              <div class="gloss-tile w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">Backlog</div>
+                <div class="text-[11px] text-slate-400 truncate">Pending lectures</div>
+              </div>
+            </button>
+
+            <button onclick="switchView('planner')" class="glass-panel rounded-2xl p-3.5 flex items-center gap-3 hover:border-sky-400/40 transition group text-left">
+              <div class="gloss-tile w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">Planner</div>
+                <div class="text-[11px] text-slate-400 truncate">Daily timetable</div>
+              </div>
+            </button>
+
+            <button onclick="switchView('dpp')" class="glass-panel rounded-2xl p-3.5 flex items-center gap-3 hover:border-white/30 transition group text-left">
+              <div id="mini-dpp-tile" class="gloss-tile w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">DPP</div>
+                <div class="text-[11px] text-slate-400 truncate">Practice alerts</div>
+              </div>
+            </button>
+
+            <button onclick="switchView('test')" class="glass-panel rounded-2xl p-3.5 flex items-center gap-3 hover:border-violet-400/40 transition group text-left">
+              <div class="gloss-tile w-11 h-11 rounded-xl bg-gradient-to-br from-violet-400 to-purple-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">Test Timer</div>
+                <div class="text-[11px] text-slate-400 truncate">Live countdown</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Curved Gradient Cards Grid (Single-column spacious on mobile, multi-column on desktop) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+
+          <!-- 1. Backlog Manager Card -->
+          <div onclick="switchView('backlog')" class="hero-card card-backlog p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[245px]">
+            <div class="space-y-3">
+              <span id="home-backlog-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                0 Lectures Pending
+              </span>
+              <div class="flex items-start justify-between gap-3">
+                <h2 class="text-2xl font-extrabold text-white leading-snug">Backlog Manager</h2>
+                <svg class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 drop-shadow-xl" viewBox="0 0 96 96" fill="none">
+                  <rect x="14" y="22" width="52" height="58" rx="12" fill="url(#bk1)" opacity="0.95"/>
+                  <rect x="30" y="14" width="52" height="58" rx="12" fill="url(#bk2)"/>
+                  <rect x="40" y="30" width="32" height="6" rx="3" fill="white" fill-opacity="0.9"/>
+                  <circle cx="68" cy="58" r="10" fill="#34d399"/>
+                  <path d="M64 58l3 3 5-6" stroke="#022c22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <defs>
+                    <linearGradient id="bk1" x1="14" y1="22" x2="66" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#0d9488"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
+                    <linearGradient id="bk2" x1="30" y1="14" x2="82" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <p class="text-sm text-emerald-100/85 leading-relaxed">Add Maths, Biology, Chemistry or Physics backlogs & auto-build your stress-free plan.</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-xs font-bold text-emerald-200/95">
+              <span>4 Subjects Ready</span>
+              <span class="px-3 py-1 rounded-full bg-white/10">Open →</span>
+            </div>
+          </div>
+
+          <!-- 2. Smart Planner Card -->
+          <div onclick="switchView('planner')" class="hero-card card-planner p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[245px]">
+            <div class="space-y-3">
+              <span id="home-planner-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 border border-sky-400/30 text-sky-300 text-xs font-bold">
+                Today: 0 Classes
+              </span>
+              <div class="flex items-start justify-between gap-3">
+                <h2 class="text-2xl font-extrabold text-white leading-snug">Smart Planner</h2>
+                <svg class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 drop-shadow-xl" viewBox="0 0 96 96" fill="none">
+                  <rect x="14" y="18" width="68" height="62" rx="14" fill="url(#pl1)"/>
+                  <rect x="14" y="18" width="68" height="18" rx="14" fill="#38bdf8"/>
+                  <rect x="26" y="48" width="18" height="10" rx="4" fill="#7dd3fc"/>
+                  <rect x="50" y="48" width="20" height="10" rx="4" fill="#0ea5e9"/>
+                  <defs>
+                    <linearGradient id="pl1" x1="14" y1="18" x2="82" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#0284c7"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <p class="text-sm text-sky-100/85 leading-relaxed">Pre-loaded 4:15 PM & 6:00 PM timetable with realistic daily backlog caps.</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-xs font-bold text-sky-200/95">
+              <span>Mon–Sun Batch Sync</span>
+              <span class="px-3 py-1 rounded-full bg-white/10">Open →</span>
+            </div>
+          </div>
+
+          <!-- 3. DPP Remainder Card (Dynamic Red/Yellow/Green!) -->
+          <div id="home-dpp-card" onclick="switchView('dpp')" class="hero-card dpp-green p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[245px]">
+            <div class="space-y-3">
+              <span id="home-dpp-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 border border-white/20 text-white text-xs font-bold">
+                All Caught Up!
+              </span>
+              <div class="flex items-start justify-between gap-3">
+                <h2 class="text-2xl font-extrabold text-white leading-snug">DPP Remainder</h2>
+                <svg class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 drop-shadow-xl" viewBox="0 0 96 96" fill="none">
+                  <rect x="18" y="14" width="60" height="68" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+                  <circle cx="34" cy="36" r="6" fill="white"/>
+                  <rect x="46" y="33" width="22" height="6" rx="3" fill="white" fill-opacity="0.9"/>
+                  <circle id="home-dpp-svg-dot" cx="72" cy="20" r="11" fill="#34d399" stroke="#050a14" stroke-width="3"/>
+                </svg>
+              </div>
+              <p class="text-sm text-white/90 leading-relaxed">Auto-tracks daily DPPs per class. Icon turns Green (0), Yellow (1–3) or Red (4+).</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-xs font-bold text-white/95">
+              <span id="home-dpp-sub">0 Left</span>
+              <span class="px-3 py-1 rounded-full bg-white/15">Open →</span>
+            </div>
+          </div>
+
+          <!-- 4. Next Test Countdown Card -->
+          <div onclick="switchView('test')" class="hero-card card-test p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[245px]">
+            <div class="space-y-3">
+              <span id="home-test-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 border border-violet-400/35 text-violet-200 text-xs font-bold">
+                Live Countdown Active
+              </span>
+              <h2 class="text-2xl font-extrabold text-white leading-snug">Next Test Countdown</h2>
+              <div class="bg-black/35 border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-center gap-3">
+                <div class="text-center">
+                  <div id="home-cd-days" class="text-2xl font-black text-white leading-none">00</div>
+                  <div class="text-[10px] uppercase text-violet-300 mt-1">Days</div>
+                </div>
+                <span class="text-lg font-bold text-violet-400">:</span>
+                <div class="text-center">
+                  <div id="home-cd-hours" class="text-2xl font-black text-white leading-none">00</div>
+                  <div class="text-[10px] uppercase text-violet-300 mt-1">Hrs</div>
+                </div>
+                <span class="text-lg font-bold text-violet-400">:</span>
+                <div class="text-center">
+                  <div id="home-cd-mins" class="text-2xl font-black text-white leading-none">00</div>
+                  <div class="text-[10px] uppercase text-violet-300 mt-1">Min</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-xs font-bold text-violet-200/95">
+              <span id="home-test-name" class="truncate max-w-[160px]">Major Practice Test</span>
+              <span class="px-3 py-1 rounded-full bg-white/10">Launch →</span>
+            </div>
+          </div>
+
+          <!-- 5. Test Score Analysis Card -->
+          <div onclick="switchView('scores')" class="hero-card glass-panel p-6 flex flex-col justify-between min-h-[200px] sm:min-h-[235px] md:col-span-2 lg:col-span-2 border border-cyan-400/25">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-xs font-bold">
+                    Test Score Analysis
+                  </span>
+                  <span id="home-score-pending-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-xs font-extrabold">
+                    Score Pending!
+                  </span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-white">Score & Trend Graph</h2>
+                <p id="home-score-prompt" class="text-sm text-slate-300/85 leading-relaxed">Log scored marks out of 120 (or custom total), track history, and generate your line graph.</p>
+              </div>
+              <div class="bg-slate-950/65 border border-white/10 rounded-2xl px-4 py-3 sm:text-right shrink-0">
+                <div id="home-latest-score" class="text-2xl font-black text-cyan-300">-- / 120</div>
+                <div id="home-score-count" class="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">0 Tests Logged</div>
+              </div>
+            </div>
+            <div class="mt-5 flex items-center justify-between text-xs font-bold text-cyan-200/95">
+              <span>History & Line Graph</span>
+              <span class="px-3 py-1 rounded-full bg-white/10">Open Analysis →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: BACKLOG MANAGER ==================== -->
+      <section id="view-backlog" class="view-section space-y-6">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Subject-Wise Catch-Up</p>
+          <h2 class="text-3xl font-extrabold text-white mt-1">Backlog Manager</h2>
+          <p class="text-slate-400 text-sm mt-1">Enter pending lectures for any subject (even just one!). Click Generate Planner to schedule them stress-free.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel rounded-3xl p-5 space-y-3 border border-emerald-500/20">
+            <div class="text-sm font-extrabold text-emerald-300">Maths</div>
+            <input id="bk-maths" type="number" min="0" max="200" value="0" oninput="updateBacklogLive()" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-2xl font-black text-white focus:outline-none focus:border-emerald-400" />
+            <div class="text-[11px] text-slate-400">Pending lectures</div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 space-y-3 border border-teal-500/20">
+            <div class="text-sm font-extrabold text-teal-300">Biology</div>
+            <input id="bk-bio" type="number" min="0" max="200" value="0" oninput="updateBacklogLive()" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-2xl font-black text-white focus:outline-none focus:border-teal-400" />
+            <div class="text-[11px] text-slate-400">Pending lectures</div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 space-y-3 border border-sky-500/20">
+            <div class="text-sm font-extrabold text-sky-300">Chemistry</div>
+            <input id="bk-chem" type="number" min="0" max="200" value="0" oninput="updateBacklogLive()" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-2xl font-black text-white focus:outline-none focus:border-sky-400" />
+            <div class="text-[11px] text-slate-400">Pending lectures</div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 space-y-3 border border-indigo-500/20">
+            <div class="text-sm font-extrabold text-indigo-300">Physics</div>
+            <input id="bk-phy" type="number" min="0" max="200" value="0" oninput="updateBacklogLive()" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-2xl font-black text-white focus:outline-none focus:border-indigo-400" />
+            <div class="text-[11px] text-slate-400">Pending lectures</div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-400/25">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Backlog Lectures</div>
+            <div class="text-4xl font-black text-white mt-0.5"><span id="backlog-total-display">0</span></div>
+            <div id="backlog-breakdown" class="text-xs text-slate-400 mt-1">Enter your pending lectures and click Generate Planner.</div>
+          </div>
+          <button onclick="generatePlannerFromBacklog()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/30 transition active:scale-95">
+            Generate Planner →
+          </button>
+        </div>
+
+        <div id="backlog-success-banner" class="hidden glass-panel rounded-2xl p-4 border border-emerald-400/40 bg-emerald-500/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-sm font-bold text-emerald-300">Your planner is ready at Home page!</div>
+          <button onclick="switchView('planner')" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">Open Planner</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: SMART PLANNER ==================== -->
+      <section id="view-planner" class="view-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">Realistic Weekly Timetable</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1">Smart Planner</h2>
+            <p class="text-slate-400 text-sm mt-1">Toggle your <span class="text-sky-300 font-semibold">4:15 PM</span> & <span class="text-indigo-300 font-semibold">6:00 PM</span> batch classes. Backlogs are capped at 1–2/day so you stay stress-free.</p>
+          </div>
+          <div id="planner-weekly-summary" class="px-4 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold w-fit">
+            All Clear! Focus on DPPs & Revision
+          </div>
+        </div>
+
+        <div id="planner-day-tabs" class="flex overflow-x-auto no-scrollbar gap-2 pb-1"></div>
+        <div id="planner-active-day-panel" class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5 border border-sky-400/20"></div>
+
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-300 mb-3">Weekly Overview</h3>
+          <div id="planner-days-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: DPP REMAINDER ==================== -->
+      <section id="view-dpp" class="view-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Daily Practice Tracker</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1">DPP Remainder</h2>
+            <p class="text-slate-400 text-sm mt-1">Icon & card automatically shift: <span class="text-emerald-400 font-semibold">Green (0)</span> · <span class="text-amber-300 font-semibold">Yellow (1–3)</span> · <span class="text-rose-400 font-semibold">Red (4+)</span>.</p>
+          </div>
+          <button onclick="syncTodaysClassesToDPP()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/25 transition active:scale-95">
+            + Sync Today's Class DPPs
+          </button>
+        </div>
+
+        <div id="dpp-status-banner" class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border border-emerald-400/40 transition-all duration-300">
+          <div class="flex items-center gap-5">
+            <div id="dpp-big-icon" class="w-20 h-20 rounded-3xl flex items-center justify-center text-3xl shadow-2xl border bg-emerald-500/20 border-emerald-400/50 transition-all duration-300">
+              ✅
+            </div>
+            <div>
+              <div id="dpp-status-label" class="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-400">Status: All Caught Up (Green)</div>
+              <div class="text-3xl sm:text-4xl font-black text-white mt-1"><span id="dpp-remaining-count">0</span> Pending DPPs</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2.5 rounded-2xl bg-slate-950/70 border border-white/10 text-center">
+              <div id="dpp-pending-pill" class="text-xl font-black text-white">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Pending</div>
+            </div>
+            <div class="px-4 py-2.5 rounded-2xl bg-slate-950/70 border border-white/10 text-center">
+              <div id="dpp-completed-pill" class="text-xl font-black text-emerald-400">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Completed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <select id="dpp-add-subject" class="bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm font-semibold text-white focus:outline-none focus:border-emerald-400">
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Maths">Maths</option>
+            <option value="Biology">Biology</option>
+          </select>
+          <input id="dpp-add-title" type="text" placeholder="DPP Title (e.g., Electrostatics DPP #4)" class="flex-1 bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button onclick="addManualDPP()" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shrink-0">
+            + Add DPP
+          </button>
+        </div>
+
+        <div id="dpp-pending-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div class="glass-panel rounded-3xl p-5 space-y-3 border border-white/10">
+          <button onclick="toggleCompletedDPPs()" class="w-full flex items-center justify-between text-left">
+            <span class="text-sm font-extrabold text-emerald-300">Completed DPP History</span>
+            <span id="dpp-completed-chevron" class="text-xs font-bold text-slate-400">Show ▼</span>
+          </button>
+          <div id="dpp-completed-list" class="hidden space-y-2 pt-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: NEXT TEST COUNTDOWN ==================== -->
+      <section id="view-test" class="view-section space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-violet-400">Exam Focus Tracker</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1">Next Test Countdown</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div id="test-notification-center" class="hidden px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-xs font-bold flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <div>
+                <div>Please mention your test score here.</div>
+                <div class="text-[10px] text-amber-300/90">Please mention your test score at home page.</div>
+              </div>
+              <button onclick="switchView('scores')" class="ml-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold shrink-0">
+                Add Score
+              </button>
+            </div>
+
+            <button id="turbo-preview-btn" onclick="toggleTurboPreview()" class="px-4 py-2 rounded-2xl bg-slate-900 border border-white/15 hover:border-rose-400/50 text-xs font-bold text-slate-200 transition">
+              Preview Turbo Mode: OFF
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Test Name</label>
+            <input id="test-name-input" type="text" placeholder="e.g., Sunday Minor Test" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Date & Time</label>
+            <input id="test-date-input" type="datetime-local" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-violet-400" />
+          </div>
+          <button onclick="saveTestSettings()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white font-extrabold text-sm shadow-lg shadow-violet-500/30 transition">
+            Save Test Date
+          </button>
+        </div>
+
+        <div id="test-stage" class="study-calm glass-panel rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center border border-violet-500/25">
+          <div class="space-y-6 text-center lg:text-left">
+            <div id="test-mode-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+              ● Calm & Steady Prep Mode
+            </div>
+            <h3 id="test-display-title" class="text-2xl sm:text-3xl font-black text-white">Upcoming Test</h3>
+
+            <div class="grid grid-cols-4 gap-3">
+              <div class="bg-slate-950/75 border border-white/10 rounded-2xl py-4">
+                <div id="cd-days" class="text-3xl sm:text-4xl font-black text-white">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 mt-1">Days</div>
+              </div>
+              <div class="bg-slate-950/75 border border-white/10 rounded-2xl py-4">
+                <div id="cd-hours" class="text-3xl sm:text-4xl font-black text-sky-300">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 mt-1">Hours</div>
+              </div>
+              <div class="bg-slate-950/75 border border-white/10 rounded-2xl py-4">
+                <div id="cd-mins" class="text-3xl sm:text-4xl font-black text-violet-300">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 mt-1">Minutes</div>
+              </div>
+              <div class="bg-slate-950/75 border border-white/10 rounded-2xl py-4">
+                <div id="cd-secs" class="text-3xl sm:text-4xl font-black text-rose-300">00</div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 mt-1">Seconds</div>
+              </div>
+            </div>
+            <p id="test-motivation-copy" class="text-sm text-slate-300">You have plenty of time. Focus on concepts, finish your DPPs daily, and stay stress-free!</p>
+          </div>
+
+          <div class="flex items-center justify-center">
+            <svg viewBox="0 0 360 260" class="w-full max-w-sm drop-shadow-2xl">
+              <ellipse class="desk-glow" cx="180" cy="195" rx="135" ry="42" fill="rgba(56,189,248,0.18)" />
+              <g class="star-twinkle">
+                <circle cx="65" cy="60" r="3" fill="#7dd3fc" />
+                <circle cx="290" cy="52" r="4" fill="#c4b5fd" />
+                <circle cx="255" cy="92" r="2.5" fill="#6ee7b7" />
+                <circle cx="105" cy="88" r="2.5" fill="#fde047" />
+              </g>
+              <g class="speed-lines" stroke="#fb7185" stroke-width="3" stroke-linecap="round">
+                <line x1="25" y1="90" x2="75" y2="90" />
+                <line x1="15" y1="120" x2="65" y2="120" />
+                <line x1="285" y1="100" x2="340" y2="100" />
+                <line x1="295" y1="130" x2="345" y2="130" />
+              </g>
+              <g class="head-bob">
+                <path d="M126 190c0-32 22-56 54-56s54 24 54 56" fill="#38bdf8" fill-opacity="0.9" />
+                <circle cx="180" cy="108" r="30" fill="#fed7aa" />
+                <path d="M150 104c0-20 15-34 32-34 18 0 28 12 28 28-8-10-20-12-30-8-10 4-20 6-30 14z" fill="#1e293b" />
+                <circle cx="170" cy="112" r="3" fill="#0f172a" />
+                <circle cx="190" cy="112" r="3" fill="#0f172a" />
+                <path d="M174 123q6 4 12 0" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              </g>
+              <rect x="65" y="186" width="230" height="16" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <rect x="128" y="166" width="52" height="22" rx="4" fill="#f8fafc" />
+              <rect x="180" y="166" width="52" height="22" rx="4" fill="#e2e8f0" />
+              <rect class="book-page" x="180" y="166" width="52" height="22" rx="4" fill="#bae6fd" />
+              <rect x="248" y="160" width="24" height="26" rx="5" fill="#fb923c" />
+              <path d="M272 167c7 0 7 12 0 12" fill="none" stroke="#fb923c" stroke-width="3.5" />
+              <path class="steam-line" d="M255 154c-3-6 3-10 0-16" stroke="#fde68a" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <path class="steam-line" style="animation-delay:0.4s" d="M265 154c-3-6 3-10 0-16" stroke="#fde68a" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: TEST SCORE ANALYSIS ==================== -->
+      <section id="view-scores" class="view-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">Performance Analytics</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1">Test Score Analysis</h2>
+            <p class="text-slate-400 text-sm mt-1">Enter your test score (default out of 120, or any custom total) and generate a line graph to track progress.</p>
+          </div>
+          <button onclick="renderScoreGraph()" class="px-4 py-2.5 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold transition w-fit">
+            Generate Graph
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end border border-cyan-400/20">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Test Name</label>
+            <input id="score-test-name" type="text" placeholder="e.g., Minor Test #4" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Marks Scored</label>
+            <input id="score-obtained" type="number" min="0" step="0.5" placeholder="e.g., 96" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Out Of (Total Marks)</label>
+            <input id="score-total" type="number" min="1" value="120" class="w-full bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <button onclick="saveTestScore()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition">
+            Save Score
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border border-white/10">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white">Score Progression Line Graph</h3>
+            <span id="score-avg-badge" class="text-xs font-bold text-cyan-300">Avg: --%</span>
+          </div>
+          <div id="score-graph-container" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-5 space-y-3 border border-white/10">
+          <h3 class="text-sm font-extrabold text-slate-200">Test History</h3>
+          <div id="score-history-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Subtle Formal Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+      <div class="flex items-center justify-center gap-4">
+        <div class="h-px flex-1 max-w-[140px] bg-gradient-to-r from-transparent via-slate-600/70 to-slate-500/80"></div>
+        <p class="text-xs sm:text-sm font-semibold tracking-wider text-slate-400">
+          Made by <span class="text-slate-200 font-bold">Aarav Dwivedi</span>
+        </p>
+        <div class="h-px flex-1 max-w-[140px] bg-gradient-to-l from-transparent via-slate-600/70 to-slate-500/80"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'trackstudy_state_v1';
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    function getDefaultTestDate() {
+      const d = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    const DEFAULT_STATE = {
+      backlog: { Maths: 0, Biology: 0, Chemistry: 0, Physics: 0 },
+      plannerGenerated: false,
+      schedule: {
+        Monday: { slot415: true, slot600: false },
+        Tuesday: { slot415: true, slot600: true },
+        Wednesday: { slot415: false, slot600: true },
+        Thursday: { slot415: true, slot600: false },
+        Friday: { slot415: true, slot600: true },
+        Saturday: { slot415: false, slot600: false },
+        Sunday: { slot415: false, slot600: false }
+      },
+      dpps: [],
+      completedDpps: [],
+      test: {
+        name: 'Major Practice Test',
+        dateTime: getDefaultTestDate(),
+        completed: false,
+        scoreSubmittedForCurrent: false
+      },
+      scoreHistory: [],
+      turboPreview: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          backlog: { ...DEFAULT_STATE.backlog, ...(parsed.backlog || {}) },
+          schedule: { ...DEFAULT_STATE.schedule, ...(parsed.schedule || {}) },
+          test: { ...DEFAULT_STATE.test, ...(parsed.test || {}) },
+          scoreHistory: Array.isArray(parsed.scoreHistory) ? parsed.scoreHistory : []
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetAllData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast('All data reset to defaults.', 'info');
+    }
+
+    function togglePhonePreviewMode() {
+      const active = document.body.classList.toggle('phone-preview-mode');
+      const btn = document.getElementById('phone-preview-toggle');
+      if (btn) btn.textContent = active ? '🖥️ Full View' : '📱 Phone View';
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => {
+        el.classList.toggle('active', el.id === `view-${viewName}`);
+      });
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-500/95 text-slate-950 border-emerald-300',
+        error: 'bg-rose-500/95 text-white border-rose-300',
+        info: 'bg-slate-900/95 text-sky-200 border-sky-400/40'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs font-bold shadow-2xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function getTotalBacklog() {
+      return Object.values(state.backlog).reduce((sum, n) => sum + (Number(n) || 0), 0);
+    }
+
+    function syncBacklogInputs() {
+      document.getElementById('bk-maths').value = state.backlog.Maths || 0;
+      document.getElementById('bk-bio').value = state.backlog.Biology || 0;
+      document.getElementById('bk-chem').value = state.backlog.Chemistry || 0;
+      document.getElementById('bk-phy').value = state.backlog.Physics || 0;
+      updateBacklogLive(false);
+    }
+
+    function updateBacklogLive(persist = true) {
+      state.backlog = {
+        Maths: Math.max(0, parseInt(document.getElementById('bk-maths').value, 10) || 0),
+        Biology: Math.max(0, parseInt(document.getElementById('bk-bio').value, 10) || 0),
+        Chemistry: Math.max(0, parseInt(document.getElementById('bk-chem').value, 10) || 0),
+        Physics: Math.max(0, parseInt(document.getElementById('bk-phy').value, 10) || 0)
+      };
+      if (persist) saveState();
+
+      const total = getTotalBacklog();
+      document.getElementById('backlog-total-display').textContent = total;
+      const parts = Object.entries(state.backlog)
+        .filter(([, count]) => count > 0)
+        .map(([subj, count]) => `${subj}: ${count}`);
+      document.getElementById('backlog-breakdown').textContent = parts.length > 0
+        ? `Selected: ${parts.join(' · ')} (${total} total)`
+        : 'Enter your pending lectures and click Generate Planner.';
+    }
+
+    function generatePlannerFromBacklog() {
+      updateBacklogLive(true);
+      state.plannerGenerated = true;
+      saveState();
+      document.getElementById('backlog-success-banner').classList.remove('hidden');
+      renderPlanner();
+      renderHome();
+      showToast('Your planner is ready at Home page!', 'success');
+    }
+
+    let selectedPlannerDay = getTodayName();
+
+    function getTodayName() {
+      const jsDay = new Date().getDay();
+      return DAYS[(jsDay + 6) % 7];
+    }
+
+    function selectPlannerDay(day) {
+      selectedPlannerDay = day;
+      renderPlanner();
+    }
+
+    function getBacklogQueue() {
+      const queue = [];
+      Object.entries(state.backlog).forEach(([subject, count]) => {
+        for (let i = 1; i <= count; i++) queue.push(`${subject} Lec #${i}`);
+      });
+      return queue;
+    }
+
+    function toggleSlot(day, slotKey) {
+      state.schedule[day][slotKey] = !state.schedule[day][slotKey];
+      saveState();
+      renderPlanner();
+      renderHome();
+    }
+
+    function buildDayTimetable(s, assignedBacklogs) {
+      const rows = [];
+      if (assignedBacklogs.length >= 1) {
+        rows.push({
+          time: '07:30 AM – 09:00 AM',
+          title: assignedBacklogs[0],
+          subtitle: 'Backlog Catch-up (1.5 hrs)',
+          tag: 'BACKLOG',
+          color: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+        });
+      }
+      rows.push({
+        time: '03:45 PM – 04:15 PM',
+        title: 'Quick Formula & Notes Revision',
+        subtitle: 'Light prep before batch classes',
+        tag: 'BREAK/PREP',
+        color: 'bg-slate-800/70 border-white/10 text-slate-300'
+      });
+      if (s.slot415) {
+        rows.push({
+          time: '04:15 PM – 05:45 PM',
+          title: 'Live Batch Class #1',
+          subtitle: 'Scheduled live lecture (1.5 hrs)',
+          tag: 'LIVE CLASS',
+          color: 'bg-sky-500/15 border-sky-400/40 text-sky-300'
+        });
+      }
+      if (s.slot415 && s.slot600) {
+        rows.push({
+          time: '05:45 PM – 06:00 PM',
+          title: 'Short Refresh Break',
+          subtitle: 'Water, stretch, zero screen time',
+          tag: 'BREAK',
+          color: 'bg-slate-800/70 border-white/10 text-slate-300'
+        });
+      }
+      if (s.slot600) {
+        rows.push({
+          time: '06:00 PM – 07:30 PM',
+          title: s.slot415 ? 'Live Batch Class #2' : 'Live Batch Class',
+          subtitle: 'Scheduled live lecture (1.5 hrs)',
+          tag: 'LIVE CLASS',
+          color: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-300'
+        });
+      }
+      const classCount = (s.slot415 ? 1 : 0) + (s.slot600 ? 1 : 0);
+      rows.push({
+        time: s.slot600 ? '08:00 PM – 09:00 PM' : '06:15 PM – 07:15 PM',
+        title: classCount > 0 ? `Solve Today's ${classCount} Class DPP${classCount > 1 ? 's' : ''}` : 'Practice / Pending DPP Slot',
+        subtitle: 'Immediate practice locks concepts in memory',
+        tag: 'DPP',
+        color: 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+      });
+      if (assignedBacklogs.length >= 2) {
+        rows.push({
+          time: '09:15 PM – 10:30 PM',
+          title: assignedBacklogs[1],
+          subtitle: 'Light Backlog Catch-up (1.25 hrs)',
+          tag: 'BACKLOG',
+          color: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+        });
+      }
+      return rows;
+    }
+
+    function renderPlanner() {
+      const tabsEl = document.getElementById('planner-day-tabs');
+      const panelEl = document.getElementById('planner-active-day-panel');
+      const gridEl = document.getElementById('planner-days-grid');
+      const todayName = getTodayName();
+      const queue = getBacklogQueue();
+
+      let queueIndex = 0;
+      const weeklyPlan = {};
+      DAYS.forEach(day => {
+        const s = state.schedule[day] || { slot415: false, slot600: false };
+        const classCount = (s.slot415 ? 1 : 0) + (s.slot600 ? 1 : 0);
+        const cap = classCount === 2 ? 1 : classCount === 1 ? 1 : 2;
+        const assigned = [];
+        for (let i = 0; i < cap && queueIndex < queue.length; i++) assigned.push(queue[queueIndex++]);
+        weeklyPlan[day] = { s, classCount, assigned };
+      });
+
+      const totalBacklog = queue.length;
+      const remainingAfterWeek = Math.max(0, totalBacklog - queueIndex);
+      const weeksNeeded = totalBacklog > 0 ? Math.ceil(totalBacklog / Math.max(1, queueIndex)) : 0;
+      document.getElementById('planner-weekly-summary').textContent = totalBacklog === 0
+        ? 'All Clear! Focus on DPPs & Revision'
+        : `${queueIndex} Scheduled This Week · ${remainingAfterWeek > 0 ? `~${weeksNeeded} weeks pace` : 'Cleared this week!'}`;
+
+      tabsEl.innerHTML = DAYS.map(day => {
+        const isActive = day === selectedPlannerDay;
+        const isToday = day === todayName;
+        return `
+          <button onclick="selectPlannerDay('${day}')" class="shrink-0 px-4 py-2 rounded-2xl text-xs font-extrabold border transition flex items-center gap-1.5 ${
+            isActive ? 'bg-sky-500 text-slate-950 border-sky-300 shadow-lg shadow-sky-500/25' : 'bg-slate-900/75 text-slate-300 border-white/10 hover:border-white/25'
+          }">
+            <span>${day.slice(0, 3)}</span>
+            ${isToday ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-slate-950' : 'bg-emerald-400'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const activeData = weeklyPlan[selectedPlannerDay];
+      const rows = buildDayTimetable(activeData.s, activeData.assigned);
+
+      panelEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-xl sm:text-2xl font-black text-white">${selectedPlannerDay}'s Timetable</h3>
+              ${selectedPlannerDay === todayName ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">TODAY</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-400 mt-1">${activeData.classCount} live class${activeData.classCount === 1 ? '' : 'es'} · ${activeData.assigned.length} backlog lecture${activeData.assigned.length === 1 ? '' : 's'} (realistic cap)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-400 hidden sm:inline mr-1">Batch Slots:</span>
+            <button onclick="toggleSlot('${selectedPlannerDay}', 'slot415')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${activeData.s.slot415 ? 'bg-sky-500 text-slate-950 border-sky-300 shadow-md shadow-sky-500/25' : 'bg-slate-900/70 text-slate-400 border-white/10 hover:text-white'}">4:15 PM</button>
+            <button onclick="toggleSlot('${selectedPlannerDay}', 'slot600')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${activeData.s.slot600 ? 'bg-indigo-500 text-white border-indigo-300 shadow-md shadow-indigo-500/25' : 'bg-slate-900/70 text-slate-400 border-white/10 hover:text-white'}">6:00 PM</button>
+          </div>
+        </div>
+        <div class="space-y-3">
+          ${rows.map(r => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-4 rounded-2xl bg-slate-950/60 border border-white/10 hover:border-white/20 transition">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-5">
+                <div class="text-xs font-extrabold text-sky-300 sm:w-40 shrink-0">${r.time}</div>
+                <div>
+                  <div class="text-sm font-bold text-white">${r.title}</div>
+                  <div class="text-[11px] text-slate-400">${r.subtitle}</div>
+                </div>
+              </div>
+              <span class="self-start sm:self-center text-[10px] font-extrabold px-2.5 py-1 rounded-full border ${r.color}">${r.tag}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      gridEl.innerHTML = DAYS.map(day => {
+        const d = weeklyPlan[day];
+        const isSelected = day === selectedPlannerDay;
+        return `
+          <button onclick="selectPlannerDay('${day}')" class="text-left glass-panel rounded-2xl p-3 border transition ${isSelected ? 'border-sky-400/70 bg-sky-500/10' : 'border-white/10 hover:border-white/25'}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold text-white">${day.slice(0, 3)}</span>
+              ${day === todayName ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+            </div>
+            <div class="text-[11px] font-semibold text-sky-300">${d.classCount} Live Class${d.classCount === 1 ? '' : 'es'}</div>
+            <div class="text-[10px] font-semibold text-emerald-300 mt-0.5">${d.assigned.length} Backlog Cap</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function syncTodaysClassesToDPP() {
+      const today = getTodayName();
+      const s = state.schedule[today] || { slot415: false, slot600: false };
+      const count = (s.slot415 ? 1 : 0) + (s.slot600 ? 1 : 0);
+      if (count === 0) {
+        showToast(`No classes scheduled on ${today} yet.`, 'info');
+        return;
+      }
+      const subjects = ['Physics', 'Maths', 'Chemistry', 'Biology'];
+      for (let i = 0; i < count; i++) {
+        state.dpps.unshift({ id: Date.now() + i, subject: subjects[i % subjects.length], title: `${today} Class DPP #${state.dpps.length + 1}`, date: today });
+      }
+      saveState();
+      renderDPP();
+      renderHome();
+      showToast(`Added ${count} DPP${count > 1 ? 's' : ''} from today's classes!`, 'success');
+    }
+
+    function addManualDPP() {
+      const subject = document.getElementById('dpp-add-subject').value;
+      const titleInput = document.getElementById('dpp-add-title');
+      const title = titleInput.value.trim() || `${subject} Practice DPP #${state.dpps.length + 1}`;
+      state.dpps.unshift({ id: Date.now(), subject, title, date: 'Today' });
+      titleInput.value = '';
+      saveState();
+      renderDPP();
+      renderHome();
+      showToast('DPP added to remainder!', 'info');
+    }
+
+    function markDPPComplete(id) {
+      const idx = state.dpps.findIndex(d => d.id === id);
+      if (idx === -1) return;
+      const [item] = state.dpps.splice(idx, 1);
+      state.completedDpps.unshift({ ...item, completedAt: 'Just now' });
+      saveState();
+      renderDPP();
+      renderHome();
+      showToast(`Completed: ${item.title}`, 'success');
+    }
+
+    function toggleCompletedDPPs() {
+      const list = document.getElementById('dpp-completed-list');
+      const chev = document.getElementById('dpp-completed-chevron');
+      const isHidden = list.classList.toggle('hidden');
+      chev.textContent = isHidden ? 'Show ▼' : 'Hide ▲';
+    }
+
+    function getDPPTheme(count) {
+      if (count === 0) {
+        return { key: 'green', cardClass: 'dpp-green', badgeText: 'All Caught Up!', statusLabel: 'Status: All Caught Up (Green)', dotClass: 'bg-emerald-400 shadow-[0_0_10px_#34d399]', svgHex: '#34d399', miniTile: 'from-emerald-400 to-green-600', bannerBorder: 'border-emerald-400/40', iconBg: 'bg-emerald-500/20 border-emerald-400/50', emoji: '✅', textColor: 'text-emerald-400' };
+      } else if (count <= 3) {
+        return { key: 'yellow', cardClass: 'dpp-yellow', badgeText: `${count} Pending · Moderate`, statusLabel: 'Status: Catch Up Soon (Yellow)', dotClass: 'bg-amber-400 shadow-[0_0_10px_#fbbf24]', svgHex: '#fbbf24', miniTile: 'from-amber-400 to-yellow-600', bannerBorder: 'border-amber-400/45', iconBg: 'bg-amber-500/20 border-amber-400/50', emoji: '⚡', textColor: 'text-amber-300' };
+      } else {
+        return { key: 'red', cardClass: 'dpp-red', badgeText: `${count} Pending · Urgent!`, statusLabel: 'Status: High DPP Backlog! (Red)', dotClass: 'bg-rose-500 shadow-[0_0_12px_#f43f5e] animate-pulse', svgHex: '#f43f5e', miniTile: 'from-rose-500 to-red-700', bannerBorder: 'border-rose-500/55', iconBg: 'bg-rose-500/25 border-rose-400/60 animate-pulse', emoji: '🔥', textColor: 'text-rose-400' };
+      }
+    }
+
+    function renderDPP() {
+      const count = state.dpps.length;
+      const theme = getDPPTheme(count);
+      document.getElementById('nav-dpp-dot').className = `w-2.5 h-2.5 rounded-full ${theme.dotClass}`;
+      document.getElementById('header-dpp-icon').className = `w-2.5 h-2.5 rounded-full ${theme.dotClass}`;
+      document.getElementById('header-dpp-text').textContent = `${count} DPP Left`;
+      document.getElementById('mini-dpp-tile').className = `gloss-tile w-11 h-11 rounded-2xl bg-gradient-to-br ${theme.miniTile} flex items-center justify-center group-hover:scale-105 transition`;
+      document.getElementById('dpp-status-banner').className = `glass-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border transition-all duration-300 ${theme.bannerBorder}`;
+      const bigIcon = document.getElementById('dpp-big-icon');
+      bigIcon.className = `w-20 h-20 rounded-3xl flex items-center justify-center text-3xl shadow-2xl border transition-all duration-300 ${theme.iconBg}`;
+      bigIcon.textContent = theme.emoji;
+      const labelEl = document.getElementById('dpp-status-label');
+      labelEl.textContent = theme.statusLabel;
+      labelEl.className = `text-xs font-extrabold uppercase tracking-[0.2em] ${theme.textColor}`;
+      document.getElementById('dpp-remaining-count').textContent = count;
+      document.getElementById('dpp-pending-pill').textContent = count;
+      document.getElementById('dpp-completed-pill').textContent = state.completedDpps.length;
+
+      const pendingEl = document.getElementById('dpp-pending-list');
+      pendingEl.innerHTML = count === 0
+        ? `<div class="col-span-full glass-panel rounded-3xl p-8 text-center text-emerald-300 font-bold">Zero pending DPPs! You're completely stress-free today. 🎉</div>`
+        : state.dpps.map(item => `
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border border-white/10 hover:border-white/25 transition">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-sky-300">${item.subject}</span>
+                <div class="text-sm font-bold text-white mt-1.5">${item.title}</div>
+                <div class="text-[11px] text-slate-400">Added: ${item.date}</div>
+              </div>
+              <button onclick="markDPPComplete(${item.id})" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/35 text-xs font-extrabold transition shrink-0">Mark Complete</button>
+            </div>
+          `).join('');
+
+      const compEl = document.getElementById('dpp-completed-list');
+      compEl.innerHTML = state.completedDpps.length === 0
+        ? `<div class="text-xs text-slate-500">No completed DPPs yet.</div>`
+        : state.completedDpps.map(item => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
+              <span class="font-semibold text-emerald-200 line-through">${item.subject}: ${item.title}</span>
+              <span class="text-emerald-400 font-bold">✓ ${item.completedAt}</span>
+            </div>
+          `).join('');
+    }
+
+    function saveTestSettings() {
+      const name = document.getElementById('test-name-input').value.trim() || 'Upcoming Test';
+      const dateTime = document.getElementById('test-date-input').value;
+      if (!dateTime) {
+        showToast('Please select a valid date & time.', 'error');
+        return;
+      }
+      state.test = { name, dateTime, completed: false, scoreSubmittedForCurrent: false };
+      document.getElementById('score-test-name').value = name;
+      saveState();
+      updateCountdownTick();
+      showToast('Test countdown updated!', 'success');
+    }
+
+    function completeTestFromBanner() {
+      state.test.completed = true;
+      state.test.scoreSubmittedForCurrent = false;
+      document.getElementById('score-test-name').value = state.test.name || 'Completed Test';
+      saveState();
+      updateCountdownTick();
+      renderHome();
+      switchView('scores');
+      showToast('Test marked complete! Please mention your score.', 'info');
+    }
+
+    function toggleTurboPreview() {
+      state.turboPreview = !state.turboPreview;
+      saveState();
+      updateCountdownTick();
+    }
+
+    function isSameCalendarDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function updateCountdownTick() {
+      const nowDate = new Date();
+      const now = nowDate.getTime();
+      const targetDate = new Date(state.test.dateTime);
+      const target = targetDate.getTime();
+      const diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      const pad = n => String(n).padStart(2, '0');
+
+      document.getElementById('cd-days').textContent = pad(days);
+      document.getElementById('cd-hours').textContent = pad(hours);
+      document.getElementById('cd-mins').textContent = pad(mins);
+      document.getElementById('cd-secs').textContent = pad(secs);
+
+      document.getElementById('home-cd-days').textContent = pad(days);
+      document.getElementById('home-cd-hours').textContent = pad(hours);
+      document.getElementById('home-cd-mins').textContent = pad(mins);
+      document.getElementById('home-test-name').textContent = state.test.name;
+      document.getElementById('test-display-title').textContent = state.test.name;
+
+      const isTestDay = !Number.isNaN(target) && isSameCalendarDay(nowDate, targetDate);
+      document.getElementById('test-day-banner').classList.toggle('hidden', !(isTestDay && !state.test.completed));
+
+      const threeHoursAfterTest = !Number.isNaN(target) && now >= target + 3 * 60 * 60 * 1000;
+      const needsScore = (state.test.completed || threeHoursAfterTest) && !state.test.scoreSubmittedForCurrent;
+      document.getElementById('test-notification-center').classList.toggle('hidden', !needsScore);
+
+      const homePendingBadge = document.getElementById('home-score-pending-badge');
+      const homeScorePrompt = document.getElementById('home-score-prompt');
+      if (homePendingBadge && homeScorePrompt) {
+        homePendingBadge.classList.toggle('hidden', !needsScore);
+        homeScorePrompt.textContent = needsScore ? 'Please mention your test score at home page.' : 'Track your marks & graph trends';
+      }
+
+      const isTurbo = state.turboPreview || diff <= 24 * 60 * 60 * 1000;
+      const stage = document.getElementById('test-stage');
+      const badge = document.getElementById('test-mode-badge');
+      const copy = document.getElementById('test-motivation-copy');
+      document.getElementById('turbo-preview-btn').textContent = `Preview Turbo Mode: ${state.turboPreview ? 'ON' : 'OFF'}`;
+
+      if (isTurbo) {
+        stage.classList.remove('study-calm');
+        stage.classList.add('study-turbo');
+        badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold uppercase tracking-wider animate-pulse';
+        badge.textContent = '🔥 Turbo Revision Mode! Exam Tomorrow!';
+        copy.textContent = 'Final sprint! Revise key formulas, check mistakes in completed DPPs, and sleep well before the test.';
+      } else {
+        stage.classList.remove('study-turbo');
+        stage.classList.add('study-calm');
+        badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-extrabold uppercase tracking-wider';
+        badge.textContent = '● Calm & Steady Prep Mode';
+        copy.textContent = 'You have plenty of time. Focus on concepts, finish your DPPs daily, and stay stress-free!';
+      }
+    }
+
+    function saveTestScore() {
+      const nameInput = document.getElementById('score-test-name');
+      const obtainedInput = document.getElementById('score-obtained');
+      const totalInput = document.getElementById('score-total');
+
+      const name = (nameInput.value || state.test.name || 'Test').trim();
+      const obtained = parseFloat(obtainedInput.value);
+      const total = parseFloat(totalInput.value);
+
+      if (Number.isNaN(obtained) || Number.isNaN(total) || total <= 0 || obtained < 0) {
+        showToast('Enter valid obtained and total marks.', 'error');
+        return;
+      }
+
+      const pct = Math.min(100, Math.round((obtained / total) * 1000) / 10);
+      state.scoreHistory.push({ id: Date.now(), name, obtained, total, pct, date: new Date().toLocaleDateString() });
+      state.test.scoreSubmittedForCurrent = true;
+      obtainedInput.value = '';
+      saveState();
+      renderScores();
+      updateCountdownTick();
+      showToast('Test score saved to analysis!', 'success');
+    }
+
+    function renderScoreGraph() {
+      const container = document.getElementById('score-graph-container');
+      const avgBadge = document.getElementById('score-avg-badge');
+      const history = state.scoreHistory;
+
+      if (!history.length) {
+        avgBadge.textContent = 'Avg: --%';
+        container.innerHTML = `<div class="h-44 flex items-center justify-center text-xs text-slate-400 bg-slate-950/50 rounded-2xl border border-white/10">Add at least one test score to generate your line graph.</div>`;
+        return;
+      }
+
+      const avg = (history.reduce((s, x) => s + x.pct, 0) / history.length).toFixed(1);
+      avgBadge.textContent = `Avg: ${avg}%`;
+
+      const width = Math.max(560, history.length * 110);
+      const height = 220;
+      const padL = 46, padR = 28, padT = 24, padB = 42;
+      const plotW = width - padL - padR, plotH = height - padT - padB;
+
+      const points = history.map((item, idx) => ({
+        x: history.length === 1 ? padL + plotW / 2 : padL + (idx / (history.length - 1)) * plotW,
+        y: padT + (1 - Math.max(0, Math.min(100, item.pct)) / 100) * plotH,
+        item
+      }));
+
+      const polylineCoords = points.map(p => `${p.x},${p.y}`).join(' ');
+      const gridTicks = [0, 25, 50, 75, 100].map(t => {
+        const y = padT + (1 - t / 100) * plotH;
+        return `<line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="4 4" /><text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${t}%</text>`;
+      }).join('');
+
+      const dotsAndLabels = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="5" fill="#22d3ee" stroke="#0f172a" stroke-width="2" />
+        <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">${p.item.obtained}/${p.item.total}</text>
+        <text x="${p.x}" y="${height - 14}" text-anchor="middle" fill="#94a3b8" font-size="10">${p.item.name.slice(0, 12)}</text>
+      `).join('');
+
+      container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[520px] h-56">${gridTicks}<polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylineCoords}" />${dotsAndLabels}</svg>`;
+    }
+
+    function renderScores() {
+      const listEl = document.getElementById('score-history-list');
+      const latestEl = document.getElementById('home-latest-score');
+      const countEl = document.getElementById('home-score-count');
+      const history = state.scoreHistory;
+
+      if (history.length) {
+        const last = history[history.length - 1];
+        latestEl.textContent = `${last.obtained} / ${last.total}`;
+        countEl.textContent = `${history.length} Test${history.length === 1 ? '' : 's'} Logged`;
+      } else {
+        latestEl.textContent = '-- / 120';
+        countEl.textContent = '0 Tests Logged';
+      }
+
+      listEl.innerHTML = !history.length
+        ? `<div class="text-xs text-slate-400">No test scores recorded yet.</div>`
+        : [...history].reverse().map(item => `
+            <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-950/65 border border-white/10">
+              <div>
+                <div class="text-sm font-bold text-white">${item.name}</div>
+                <div class="text-[11px] text-slate-400">${item.date}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-black text-cyan-300">${item.obtained} / ${item.total}</div>
+                <div class="text-[10px] font-bold text-slate-400">${item.pct}%</div>
+              </div>
+            </div>
+          `).join('');
+
+      renderScoreGraph();
+    }
+
+    function renderHome() {
+      const totalBk = getTotalBacklog();
+      document.getElementById('home-backlog-badge').textContent = `${totalBk} Lecture${totalBk === 1 ? '' : 's'} Pending`;
+
+      const today = getTodayName();
+      const s = state.schedule[today] || { slot415: false, slot600: false };
+      const todayClasses = (s.slot415 ? 1 : 0) + (s.slot600 ? 1 : 0);
+      document.getElementById('home-planner-badge').textContent = `Today: ${todayClasses} Class${todayClasses === 1 ? '' : 'es'}`;
+      document.getElementById('home-planner-ready-pill').classList.toggle('hidden', !state.plannerGenerated);
+
+      const dppCount = state.dpps.length;
+      const theme = getDPPTheme(dppCount);
+      const dppCard = document.getElementById('home-dpp-card');
+      dppCard.className = `hero-card ${theme.cardClass} p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[245px]`;
+      document.getElementById('home-dpp-badge').textContent = theme.badgeText;
+      document.getElementById('home-dpp-sub').textContent = `${dppCount} Left · ${state.completedDpps.length} Done`;
+      document.getElementById('home-dpp-svg-dot').setAttribute('fill', theme.svgHex);
+    }
+
+    function renderAll() {
+      syncBacklogInputs();
+      renderPlanner();
+      renderDPP();
+      renderScores();
+      renderHome();
+      document.getElementById('test-name-input').value = state.test.name;
+      document.getElementById('test-date-input').value = state.test.dateTime;
+      document.getElementById('score-test-name').value = state.test.name;
+      updateCountdownTick();
+    }
+
+    window.onload = function () {
+      renderAll();
+      setInterval(updateCountdownTick, 1000);
+    };
+  </script>
+</body>
+</html>
